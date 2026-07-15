@@ -165,7 +165,7 @@ wormhole verify gitlab-registry.gs.mil/scaleai/scaleai-cicd/myrepo:v1
 
 ---
 
-### `wormhole pull`
+### `wormhole pull` (DOES NOT WORK UNLESS BINARY IS ALSO IN HIGHSIDE) SKIP TO REASSEMBLY
 
 Pull and extract a file from the registry.
 
@@ -182,6 +182,25 @@ wormhole pull <image> --output <file>
 ```bash
 wormhole pull gitlab-registry.gs.mil/scaleai/scaleai-cicd/myrepo:v1 --output restored.tar
 ```
+
+### `wormhole reassembly process`
+The contents are stored as `chunks` in the root directory and will need to be reassembed. 
+
+```bash
+# run the container and export files
+docker create --name test <url-of-image>
+docker create --name test <url-of-image> sh -c 'exit 0' #SIPR ONLY
+
+cd <directoryYouWantFiles>
+docker cp test:/. .
+docker rm -f test
+cat chunk* > output.tar
+
+# untar contents, you will be left with multiple chunk-* files and reassemble
+tar -xvf output.tar
+rm -rf chunk* 
+```
+
 
 ---
 
